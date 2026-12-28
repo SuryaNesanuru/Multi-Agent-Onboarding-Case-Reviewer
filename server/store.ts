@@ -10,11 +10,15 @@ export class Store {
     if (path !== ':memory:') mkdirSync(dirname(path), {recursive: true})
     this.db = new DatabaseSync(path)
     this.db.exec(readFileSync('server/schema.sql', 'utf8'))
-    const seed = this.db.prepare('INSERT OR REPLACE INTO cases (id,profile) VALUES (?,?)')
+    const seed = this.db.prepare('INSERT INTO cases (id,profile) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET profile=excluded.profile')
     for (const profile of samples) seed.run(profile.id, JSON.stringify(profile))
   }
   cases(): OnboardingCase[] {
     return this.db.prepare('SELECT profile FROM cases ORDER BY id').all().map(row => JSON.parse(String(row.profile)))
+  }
+  runningIds(caseId?:string): string[] {
+    return this.db.prepare("SELECT id FROM runs WHERE state='running' AND (? IS NULL OR case_id=?)")
+      .all(caseId ?? null, caseId ?? null).map(row => String(row.id))
   }
   history(): Summary[] {
     return this.db.prepare(`

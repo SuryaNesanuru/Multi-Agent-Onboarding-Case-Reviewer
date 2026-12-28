@@ -7,6 +7,9 @@ import { mockProvider, type Provider } from '../server/agents.js'
 import { Store } from '../server/store.js'
 import { Supervisor } from '../server/supervisor.js'
 import { createApp } from '../server/app.js'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 
 function fixture(t: test.TestContext, provider: Provider = mockProvider(), timeout = 500) {
   const store = new Store(':memory:')
@@ -83,6 +86,34 @@ test('a hung recommendation provider times out twice then falls back to a referr
   assert.equal(run.trace.filter(e => e.message.includes('timed out')).length, 2)
   assert.equal(run.fallback?.outcome, 'refer')
   assert.equal(run.action, undefined)
+})
+
+test('a restart preserves historical evidence and refers unfinished work exactly once', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'caseflow-'))
+  const path = join(dir, 'test.sqlite')
+  const original = new Store(path)
+  const profile = original.cases()[0]!
+  const at = new Date().toISOString()
+  original.save({
+    id:'interrupted', mode:'exceptions', profile, startedAt: at, caseId:profile.id,
+    reports:{}, state:'running', trace:[],
+  }, {at, actor:'supervisor', event:'started', message:'Started'})
+  original.db.close()
+  const restored = new Store(path)
+  t.after(() => {
+    restored.db.close()
+    rmSync(dir, {recursive:true})
+  })
+  const supervisor = new Supervisor(restored, mockProvider())
+  supervisor.recover()
+  supervisor.recover()
+  const run = restored.get('interrupted')!
+  assert.equal(run.state,'pending')
+  assert.equal(resultOf(run)?.outcome,'refer')
+  assert.deepEqual(run.profile,profile)
+  assert.equal(run.action,undefined)
+  assert.equal(run.trace.length,2)
+  assert.equal(restored.runningIds().length,0)
 })
 
 test('API refuses arbitrary customer input, parallel duplicates and premature actions', async t => {

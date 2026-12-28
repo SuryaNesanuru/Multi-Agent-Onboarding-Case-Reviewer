@@ -56,7 +56,7 @@ export function App() {
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [tab,setTab] = useState<Tab>('recommendation')
-  const [modal,setModal] = useState<'guide' | 'expand' | 'supervisor' | AgentId>()
+  const [modal,setModal] = useState<'guide' | 'expand' | 'supervisor' | Exclude<AgentId,'recommendation'>>()
   const [reload,setReload] = useState(0)
   const history = route === '#history'
   const runId = route.startsWith('#run/') ? route.slice(5) : ''
@@ -173,7 +173,7 @@ export function App() {
       {modal === 'guide' ? <Guide/> : modal === 'expand' ? <Workflow run={current} inspect={inspect}/> :
         modal === 'supervisor' ? <><p>{roles[modal].goal} Each agent has two attempts with a five-second timeout per attempt.</p>
           {current && <Timeline trace={current.trace}/>}</> :
-          modal === 'recommendation' ? null : <Findings run={current} actor={modal}/>}
+          <Findings run={current} actor={modal}/>}
     </Modal>}
   </>
 }

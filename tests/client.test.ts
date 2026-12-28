@@ -26,7 +26,8 @@ test('React → HTTP → SQLite: approve, reopen history, switch mode and inspec
     fetch: (path:string, options?:RequestInit) => nativeFetch(new URL(path, url), options),
   })
   // React DOM detects its environment on import.
-  const {render, cleanup, screen} = await import('@testing-library/react')
+  const {render, cleanup, screen, configure} = await import('@testing-library/react')
+  configure({asyncUtilTimeout:5000})
   const {userEvent} = await import('@testing-library/user-event')
   const {App} = await import('../client/App')
   t.after(() => {

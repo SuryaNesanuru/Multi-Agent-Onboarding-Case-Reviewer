@@ -140,6 +140,26 @@ td:last-child { color:var(--muted) }
   .card-head { padding:0 17px }
   .file-body { padding-inline:17px }
 }
+@media(min-width:921px) and (max-height:820px) {
+  .bar { height:60px }
+  main { padding-top:21px; padding-bottom:24px }
+  .page-head { margin-bottom:18px }
+  h1 { font-size:27px }
+  .card-head { height:54px }
+  .file-body { padding-bottom:14px }
+  .customer { padding:14px 0 9px }
+  .pair, .doc { min-height:30px }
+  .file-body section { margin-top:12px; padding-top:15px }
+  .file-body h4 { margin-bottom:7px }
+  .review { gap:16px }
+  .graph { padding-block:13px }
+  .diagram { height:228px }
+  .node:not(.side) { height:61px }
+  .tabs { height:50px }
+  .results { min-height:231px }
+  .results .empty { min-height:179px; padding:12px }
+  .empty .paper { width:80px; height:60px; margin-bottom:9px }
+}
 @media(max-width:920px) {
   .workspace { grid-template-columns:1fr }
   .wrap { width:92% }

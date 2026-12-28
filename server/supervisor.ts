@@ -5,6 +5,7 @@ import type { Actor, AgentId, Evidence, Reports, ReviewAction, ReviewRequest, Ru
 import { referral, team, validate } from './agents.js'
 import type { Assignment, Provider } from './agents.js'
 import type { Store } from './store.js'
+import { automaticAction } from './policy.js'
 
 const now = () => new Date().toISOString()
 const maxAttempts = 2
@@ -21,9 +22,7 @@ export class Supervisor {
 
   // Single-process worker. Never assume an interrupted review succeeded.
   recover() {
-    for (const row of this.store.history().filter(item => item.state === 'running')) {
-      this.interrupted(row.id)
-    }
+    for (const id of this.store.runningIds()) this.interrupted(id)
   }
   private interrupted(id: string) {
     const run = this.store.get(id)
@@ -37,7 +36,7 @@ export class Supervisor {
   start({caseId, mode}: ReviewRequest) {
     const profile = this.store.cases().find(item => item.id === caseId)
     if (!profile) throw new WorkflowError(404, 'Select an available synthetic case.')
-    if (this.store.history().some(item => item.caseId === caseId && item.state === 'running'))
+    if (this.store.runningIds(caseId).length)
       throw new WorkflowError(409, 'This case is already running. Open it from review history.')
     const run: Run = {id: randomUUID(), profile, caseId, mode, state: 'running', startedAt: now(), reports: {}, trace: []}
     this.record(run, 'supervisor', 'started', 'Case snapshot saved. Dispatching three independent checks.')
@@ -92,10 +91,9 @@ export class Supervisor {
     this.record(run, 'supervisor', 'completed', 'Checks finished. Forwarding validated evidence and any gaps.')
     const advice = await this.dispatch(run, team.recommendation, evidence)
     if (!advice) run.fallback = referral('Recommendation unavailable.', ['Agent failed after two attempts. Review the specialist evidence.'])
-    // Independent allowlist. No model can finalize a case by returning "approve".
-    const clean = Object.values(evidence).every(report => report && report.every(item => item.status === 'pass'))
-    if (run.mode === 'exceptions' && advice?.outcome === 'approve' && clean) {
-      this.finalize(run, 'policy', {decision: 'approve', reason: 'All nine checks passed and the recommendation supports approval.'})
+    const action = automaticAction(run.mode, evidence, advice)
+    if (action) {
+      this.finalize(run, 'policy', action)
     } else {
       run.state = 'pending'
       this.record(run, 'policy', 'pending', run.mode === 'approval'
