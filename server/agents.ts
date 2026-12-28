@@ -27,40 +27,81 @@ const fresh = (date: string) => {
 }
 const normalized = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase()
 
-const documents = agent('documents', ({documents: {passport, utilityBill, payslip}, employer}) => {
+const documents = agent('documents', ({ documents: { passport, utilityBill, payslip }, employer }) => {
   const validPassport = passport && passport.expires >= asOf
   const validBill = utilityBill && fresh(utilityBill.issued)
-  const validPay = payslip && fresh(payslip.issued) && normalized(employer) === normalized(payslip.employer)
+  const validPay =
+    payslip && fresh(payslip.issued) && normalized(employer) === normalized(payslip.employer)
   return [
-    {label: 'Passport', status: validPassport ? 'pass' : 'flag',
-      detail: !passport ? 'Passport is missing.' : validPassport ? 'Passport is in date.' : 'Passport has expired.'},
-    {label: 'Utility bill', status: validBill ? 'pass' : 'flag',
-      detail: !utilityBill ? 'Utility bill is missing.' : validBill ? 'Address evidence is current.' : 'Bill is outside the 90-day window.'},
-    {label: 'Payslip', status: validPay ? 'pass' : 'flag',
-      detail: !payslip ? 'Payslip is missing.' : validPay ? 'Recent payslip matches the employer.' : 'Check payslip date and employer.'},
+    {
+      label: 'Passport',
+      status: validPassport ? 'pass' : 'flag',
+      detail: !passport
+        ? 'Passport is missing.'
+        : validPassport
+          ? 'Passport is in date.'
+          : 'Passport has expired.',
+    },
+    {
+      label: 'Utility bill',
+      status: validBill ? 'pass' : 'flag',
+      detail: !utilityBill
+        ? 'Utility bill is missing.'
+        : validBill
+          ? 'Address evidence is current.'
+          : 'Bill is outside the 90-day window.',
+    },
+    {
+      label: 'Payslip',
+      status: validPay ? 'pass' : 'flag',
+      detail: !payslip
+        ? 'Payslip is missing.'
+        : validPay
+          ? 'Recent payslip matches the employer.'
+          : 'Check payslip date and employer.',
+    },
   ]
 })
 
 function compare(declared: string, supplied?: string) {
-  if (!supplied) return {status: 'unknown', detail: 'No evidence available to compare.'} as const
+  if (!supplied) return { status: 'unknown', detail: 'No evidence available to compare.' } as const
   return normalized(declared) === normalized(supplied)
-    ? {status: 'pass', detail: 'Matches the supporting document.'} as const
-    : {status: 'flag', detail: `Declared “${declared}” differs from document “${supplied}”.`} as const
+    ? ({ status: 'pass', detail: 'Matches the supporting document.' } as const)
+    : ({
+        status: 'flag',
+        detail: `Declared “${declared}” differs from document “${supplied}”.`,
+      } as const)
 }
-const identity = agent('identity', ({name, birthDate, address, passport, utilityBill}) => [
-  {label: 'Full name', ...compare(name, passport?.name)},
-  {label: 'Date of birth', ...compare(birthDate, passport?.birthDate)},
-  {label: 'Address', ...compare(address, utilityBill?.address)},
+const identity = agent('identity', ({ name, birthDate, address, passport, utilityBill }) => [
+  { label: 'Full name', ...compare(name, passport?.name) },
+  { label: 'Date of birth', ...compare(birthDate, passport?.birthDate) },
+  { label: 'Address', ...compare(address, utilityBill?.address) },
 ])
 
-const risk = agent('risk', ({watchlist, pep, unusualActivity}) => [
-  {label: 'Watchlist', status: watchlist === 'confirmed' ? 'block' : watchlist === 'possible' ? 'flag' : 'pass',
-    detail: watchlist === 'clear' ? 'No match reported.' : watchlist === 'confirmed' ? 'Confirmed synthetic match.' : 'Possible match needs investigation.'},
-  {label: 'Political exposure', status: pep ? 'flag' : 'pass', detail: pep ? 'Political exposure reported.' : 'No exposure reported.'},
-  {label: 'Activity', status: unusualActivity ? 'flag' : 'pass', detail: unusualActivity ? 'Unusual activity reported.' : 'No unusual activity reported.'},
+const risk = agent('risk', ({ watchlist, pep, unusualActivity }) => [
+  {
+    label: 'Watchlist',
+    status: watchlist === 'confirmed' ? 'block' : watchlist === 'possible' ? 'flag' : 'pass',
+    detail:
+      watchlist === 'clear'
+        ? 'No match reported.'
+        : watchlist === 'confirmed'
+          ? 'Confirmed synthetic match.'
+          : 'Possible match needs investigation.',
+  },
+  {
+    label: 'Political exposure',
+    status: pep ? 'flag' : 'pass',
+    detail: pep ? 'Political exposure reported.' : 'No exposure reported.',
+  },
+  {
+    label: 'Activity',
+    status: unusualActivity ? 'flag' : 'pass',
+    detail: unusualActivity ? 'Unusual activity reported.' : 'No unusual activity reported.',
+  },
 ])
 
-const recommendation = agent('recommendation', evidence => {
+const recommendation = agent('recommendation', (evidence) => {
   const reasons: string[] = []
   let incomplete = false
   let blocked = false
@@ -78,11 +119,21 @@ const recommendation = agent('recommendation', evidence => {
     }
   }
   if (incomplete) return referral('Evidence is incomplete. A reviewer must resolve the gaps.', reasons)
-  if (blocked) return { outcome: 'reject', rationale: 'A confirmed watchlist match triggered the rejection rule.', reasons }
+  if (blocked)
+    return {
+      outcome: 'reject',
+      rationale: 'A confirmed watchlist match triggered the rejection rule.',
+      reasons,
+    }
   if (reasons.length) return referral('Flagged evidence requires a manual review.', reasons)
   return {
-    outcome: 'approve', rationale: 'All nine checks passed across the three specialist reports.',
-    reasons: ['All required documents are current.', 'Identity and address details match.', 'No risk indicators were flagged.'],
+    outcome: 'approve',
+    rationale: 'All nine checks passed across the three specialist reports.',
+    reasons: [
+      'All required documents are current.',
+      'Identity and address details match.',
+      'No risk indicators were flagged.',
+    ],
   }
 })
 export function referral(rationale: string, reasons: string[]): Recommendation {
@@ -100,9 +151,10 @@ export interface Assignment<K extends AgentId> {
 // Provider data is untrusted until the supervisor validates it against the agent's schema.
 export type Provider = <K extends AgentId>(assignment: Assignment<K>) => Promise<unknown>
 export function mockProvider(delayMs = 0): Provider {
-  return async ({agent, input, attempt, simulation, signal}) => {
-    if (delayMs) await wait(delayMs + agentsOffset[agent.id], undefined, {signal})
-    if (agent.id === 'identity' && simulation === 'retry' && attempt === 1) throw new Error('Unavailable')
+  return async ({ agent, input, attempt, simulation, signal }) => {
+    if (delayMs) await wait(delayMs + agentsOffset[agent.id], undefined, { signal })
+    if (agent.id === 'identity' && simulation === 'retry' && attempt === 1)
+      throw new Error('Unavailable')
     if (agent.id === 'risk' && simulation === 'incomplete') return []
     return agent.execute(input)
   }

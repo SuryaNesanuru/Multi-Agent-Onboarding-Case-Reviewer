@@ -10,7 +10,10 @@ export function automaticAction(
   if (mode !== 'exceptions' || advice?.outcome !== 'approve') return null
   for (const key of ['documents', 'identity', 'risk'] as const) {
     const checks = evidence[key]
-    if (!checks || checks.length !== 3 || checks.some(item => item.status !== 'pass')) return null
+    if (!checks || checks.length !== 3 || checks.some((item) => item.status !== 'pass')) return null
   }
-  return {decision: 'approve', reason: 'All nine checks passed and the recommendation supports approval.'}
+  return {
+    decision: 'approve',
+    reason: 'All nine checks passed and the recommendation supports approval.',
+  }
 }

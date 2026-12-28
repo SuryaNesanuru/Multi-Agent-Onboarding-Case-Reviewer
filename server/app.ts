@@ -10,7 +10,7 @@ export function createApp(store: Store, supervisor: Supervisor) {
     res.set('Cache-Control', 'no-store')
     next()
   })
-  app.use(express.json({limit: '4kb'}))
+  app.use(express.json({ limit: '4kb' }))
   app.get('/api/cases', (_req, res) => res.json(store.cases()))
   app.get('/api/runs', (_req, res) => res.json(store.history()))
   app.get('/api/runs/:id', (req, res) => {
@@ -25,17 +25,21 @@ export function createApp(store: Store, supervisor: Supervisor) {
   })
   app.post('/api/runs/:id/decision', (req, res) => {
     const input = actionSchema.safeParse(req.body)
-    if (!input.success) throw new WorkflowError(400, 'Provide a decision and a reason of 5 to 300 characters.')
+    if (!input.success)
+      throw new WorkflowError(400, 'Provide a decision and a reason of 5 to 300 characters.')
     res.json(supervisor.decide(req.params.id, input.data))
   })
-  app.use('/api', () => { throw new WorkflowError(404, 'Endpoint not found.') })
+  app.use('/api', () => {
+    throw new WorkflowError(404, 'Endpoint not found.')
+  })
   app.use(express.static('dist/web'))
   const errors: express.ErrorRequestHandler = (error, _req, res, _next) => {
-    if (error instanceof WorkflowError) res.status(error.status).json({error: error.message})
-    else if (error.status === 400 || error.status === 413) res.status(error.status).json({error: 'Invalid JSON or body too large.'})
+    if (error instanceof WorkflowError) res.status(error.status).json({ error: error.message })
+    else if (error.status === 400 || error.status === 413)
+      res.status(error.status).json({ error: 'Invalid JSON or body too large.' })
     else {
       console.error(error)
-      res.status(500).json({error: 'Cannot complete request. Check review history before retrying.'})
+      res.status(500).json({ error: 'Cannot complete request. Check review history before retrying.' })
     }
   }
   app.use(errors)

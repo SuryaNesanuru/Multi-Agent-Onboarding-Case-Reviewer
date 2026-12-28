@@ -2,17 +2,32 @@ import type { z } from 'zod'
 import type { actionSchema, requestSchema, reportSchemas } from './schemas.js'
 
 export const agents = ['documents', 'identity', 'risk', 'recommendation'] as const
-export type AgentId = typeof agents[number]
+export type AgentId = (typeof agents)[number]
 export type Actor = AgentId | 'supervisor' | 'reviewer' | 'policy'
 export const roles = {
-  documents: { name: 'Document completeness', goal: 'Check for valid identity, address and income evidence.' },
-  identity: { name: 'Identity consistency', goal: 'Compare the declared name, birth date and address with the documents.' },
-  risk: { name: 'Risk indicators', goal: 'Screen the supplied watchlist, exposure and activity indicators.' },
-  recommendation: { name: 'Recommendation', goal: 'Combine all three reports and explain the proposed outcome.' },
-  supervisor: { name: 'Supervisor', goal: 'Dispatch independent checks, validate reports and coordinate retries.' },
+  documents: {
+    name: 'Document completeness',
+    goal: 'Check for valid identity, address and income evidence.',
+  },
+  identity: {
+    name: 'Identity consistency',
+    goal: 'Compare the declared name, birth date and address with the documents.',
+  },
+  risk: {
+    name: 'Risk indicators',
+    goal: 'Screen the supplied watchlist, exposure and activity indicators.',
+  },
+  recommendation: {
+    name: 'Recommendation',
+    goal: 'Combine all three reports and explain the proposed outcome.',
+  },
+  supervisor: {
+    name: 'Supervisor',
+    goal: 'Dispatch independent checks, validate reports and coordinate retries.',
+  },
   policy: { name: 'Decision policy', goal: 'Apply the selected autonomy mode.' },
   reviewer: { name: 'Human reviewer', goal: 'Record a final decision.' },
-} satisfies Record<Actor, {name: string; goal: string}>
+} satisfies Record<Actor, { name: string; goal: string }>
 
 export const modes = {
   approval: 'Human approval required',

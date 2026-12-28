@@ -10,11 +10,12 @@ export const actionSchema = z.strictObject({
   reason: z.string().trim().min(5).max(300),
 })
 
-const check = <T extends string>(label: T) => z.strictObject({
-  label: z.literal(label),
-  status: z.enum(['pass', 'flag', 'block', 'unknown']),
-  detail: z.string().trim().min(1),
-})
+const check = <T extends string>(label: T) =>
+  z.strictObject({
+    label: z.literal(label),
+    status: z.enum(['pass', 'flag', 'block', 'unknown']),
+    detail: z.string().trim().min(1),
+  })
 export const reportSchemas = {
   documents: z.tuple([check('Passport'), check('Utility bill'), check('Payslip')]),
   identity: z.tuple([check('Full name'), check('Date of birth'), check('Address')]),
