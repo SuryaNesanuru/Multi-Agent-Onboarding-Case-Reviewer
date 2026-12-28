@@ -1,5 +1,6 @@
 import { setTimeout as wait } from 'node:timers/promises'
-import { roles, reportSchemas } from '../shared/contracts.js'
+import { reportSchemas } from '../shared/schemas.js'
+import { roles } from '../shared/contracts.js'
 import type { AgentId, Evidence, OnboardingCase, Recommendation, Reports } from '../shared/contracts.js'
 import { asOf } from './samples.js'
 

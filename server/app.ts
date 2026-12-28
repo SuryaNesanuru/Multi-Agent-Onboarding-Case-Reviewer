@@ -1,5 +1,5 @@
 import express from 'express'
-import { actionSchema, requestSchema } from '../shared/contracts.js'
+import { actionSchema, requestSchema } from '../shared/schemas.js'
 import { Supervisor, WorkflowError } from './supervisor.js'
 import type { Store } from './store.js'
 
