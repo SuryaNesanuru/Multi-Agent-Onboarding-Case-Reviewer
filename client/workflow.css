@@ -1,0 +1,92 @@
+.workflow { overflow:hidden; container-type:inline-size }
+.workflow .card-head { padding-right:17px }
+.workflow .icon { position:relative; margin-left:9px }
+.workflow .icon:before { content:''; height:20px; width:1px; background:var(--line); left:-11px; position:absolute }
+.badge { display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:550; padding:5px 10px; border-radius:20px; white-space:nowrap }
+.badge i { width:7px; height:7px; border-radius:50%; background:currentColor }
+.neutral { color:#54647c; background:#f1f4f8 }
+.neutral i { background:#8d9bb0 }
+.green { color:var(--green); background:#dcfaf0 }
+.amber { color:var(--amber); background:#fff4dd }
+.red { color:var(--red); background:#ffe8ec }
+.blue { color:var(--blue); background:#e9f0ff }
+.graph {
+  background-color:#f9fbff;
+  background-image:radial-gradient(#d4dded .9px,transparent 1px);
+  background-size:16px 16px;
+  background-position:center;
+  padding:23px 5%;
+}
+.diagram { display:grid; grid-template-columns:21% 13% 30% 13% 23%; align-items:center; height:264px; max-width:920px; margin:auto }
+.specialists { display:grid; grid-template-rows:repeat(3,1fr); align-items:center; height:100% }
+.wires { width:100%; height:100%; stroke:#91aef3; fill:none }
+.wires path { vector-effect:non-scaling-stroke; stroke-width:1.7px }
+.wires.reverse { transform:scaleX(-1) }
+.wires.active { stroke:var(--blue); stroke-dasharray:6 4; animation:flow 1s linear infinite }
+.wires.reverse.active { animation-direction:reverse }
+@keyframes flow { to { stroke-dashoffset:-30 } }
+.node {
+  display:flex; position:relative; align-items:center; background:#fff; gap:12px; height:67px;
+  text-align:left; border-radius:12px; padding:0 7%; border:1px solid #dce3ef;
+  box-shadow:0 3px 6px #1c38560a, 0 1px 2px #163a7108;
+}
+.node:hover { border-color:#84a9ff; box-shadow:0 3px 12px #2c61bf1c }
+.node:before, .node:after {
+  content:""; position:absolute; width:7px; height:7px; border:1.7px solid #86a7f8;
+  background:white; border-radius:50%; top:50%; transform:translate(-50%,-50%); left:0
+}
+.node:after { left:100% }
+.node.supervisor:before, .node.recommendation:after { display:none }
+.node.side { text-align:center; flex-direction:column; height:139px; justify-content:center; gap:12px; padding:0 }
+.node strong { display:block; font-size:14px; font-weight:640; letter-spacing:-.28px }
+.node small, .step { color:var(--muted); font-size:12px; font-weight:450; display:block; margin-top:4px }
+.node.supervisor { border-color:#a9c5ff; background:linear-gradient(165deg,#ecf3ff,#fbfdff) }
+.node.recommendation { border-color:#b7e6d7; background:linear-gradient(165deg,#eefff9,#fbfffe) }
+.tile { display:inline-grid; flex-shrink:0; border-radius:10px; width:38px; height:38px; place-items:center; background:#edf2f9; color:#617691 }
+.tile svg { width:21px; height:21px }
+.tile.documents { background:#e9f2ff; color:#226bf1 }
+.tile.identity { background:#f1eaff; color:#8149e9 }
+.tile.risk { background:#fff2dd; color:#e3870e }
+.node.side .tile { width:46px; height:46px; border-radius:13px }
+.node.side .tile svg { width:25px; height:25px }
+.tile.supervisor { color:white; background:linear-gradient(145deg,#548bff,#2159e8); box-shadow:0 3px 7px #265ddd2e }
+.tile.recommendation { color:white; background:linear-gradient(145deg,#26c496,#07a27b); box-shadow:0 3px 7px #17866326 }
+.node.started, .node.retry { border-color:#679bfc; box-shadow:0 0 0 3px #dae8ff }
+.step { display:inline-flex; align-items:center; gap:5px; font-weight:510 }
+.step svg { width:14px; height:14px }
+.step.started,.step.retry { color:var(--blue) }
+.step.completed { color:var(--green) }
+.step.failed { color:var(--red) }
+.step.flagged { color:var(--amber) }
+.step.started svg,.step.retry svg,.spinner { animation:spin .9s linear infinite }
+@keyframes spin { to { transform:rotate(1turn) } }
+dialog:has(.workflow) { width:min(1140px,96%) }
+.modal-body:has(.workflow) { padding:0 }
+.modal-body .workflow { border:none; border-radius:0 }
+.modal-body .graph { padding-block:60px }
+@container(max-width:735px) {
+  .diagram { grid-template-columns:22% 10% 33% 10% 25% }
+  .graph { padding-inline:3% }
+  .node { padding:0 5%; gap:8px }
+  .node strong { font-size:13px }
+}
+@container(max-width:570px) {
+  .graph { padding-block:15px }
+  .diagram { grid-template-columns:24% 6% 36% 6% 28%; height:300px }
+  .node, .node.side { flex-direction:column; align-items:center; height:90px; justify-content:center; gap:5px; text-align:center }
+  .node.side { height:116px }
+  .node strong { font-size:11px; letter-spacing:-.4px; overflow-wrap:anywhere }
+  .node small,.node .step { font-size:10px; margin-top:2px }
+  .node .tile,.node.side .tile { width:32px; height:32px; border-radius:9px }
+  .node .tile svg,.node.side .tile svg { width:18px; height:18px }
+  .workflow .badge { font-size:10px; padding:4px 7px }
+  .workflow .icon:before { display:none }
+  .workflow .icon { margin:0 }
+  .workflow .line { gap:3px }
+}
+@container(max-width:380px) {
+  .workflow h2 svg { display:none }
+  .node strong { font-size:10px }
+  .node.recommendation strong { font-size:9px }
+  .node:after,.node:before { width:5px; height:5px }
+}
