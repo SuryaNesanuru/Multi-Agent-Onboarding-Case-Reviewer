@@ -22,6 +22,14 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173) or the URL printed by Vite. The API
 | `npm run build` | Check types and compile the API and Vite bundle |
 | `npm start` | Serve the compiled UI and API together at [127.0.0.1:3001](http://127.0.0.1:3001). Stop the dev server first |
 
+## Netlify deployment
+
+The [hosted demo](https://multi-agent-onboarding-case-reviewer.netlify.app/) uses the build settings in [netlify.toml](netlify.toml). Only `dist/web` and the bundled [API function](netlify/functions/reviewer.ts) are deployed. No app secrets or external database credentials are needed.
+
+On Netlify a run completes in one request, so the trace appears with the result. Each browser session uses a separate SQLite file restored from Netlify Blobs. The function closes SQLite and saves the snapshot with a conditional write before returning success. Conflicts return HTTP 409. Refresh before retrying. The secure, HTTP-only session cookie expires seven days after the last write. Clearing the cookie loses access to that history. Expiration does not delete stored snapshots.
+
+This small demonstration copies the entire session database per request. The session cookie separates browsers but does not verify reviewer identity. Use synthetic reasons only. For a shared deployment, replace snapshots with a managed database, authentication and a retention policy.
+
 ## Try a review
 
 Start with **ONB-1042** in **Human approval required**. Click **Run review**, inspect the workflow nodes, findings and execution trace, then approve or reject with a synthetic reason. Reopen it from **Review history** to see both the advice and the recorded action.
@@ -60,7 +68,7 @@ Runs move from `running` to `pending` or `decided`. Only a reviewer can move `pe
 
 [Fixtures](server/samples.ts) model personal accounts evaluated on 1 June 2026. Bills and payslips must be at most 90 days old. These illustrative rules have no regulatory standing. Documents contain synthetic metadata. The deterministic provider performs no OCR, live screening or model inference. Selection is the supported intake method.
 
-The demo uses a single local process, local SQLite, polling and one simulated reviewer. There is no authentication, encryption at rest, tamper-proof log or cross-run enforcement. Anyone with local API access can decide pending cases. Keep the service on loopback and never enter personal data in decision reasons.
+The local demo uses a single process, local SQLite, polling and one simulated reviewer. There is no application-level authentication, database encryption, tamper-proof log or cross-run enforcement. Anyone with local API access can decide pending cases. Keep the local service on loopback and never enter personal data in decision reasons.
 
 ## Production and safe autonomy
 

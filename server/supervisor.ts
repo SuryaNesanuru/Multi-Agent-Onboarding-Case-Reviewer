@@ -51,7 +51,18 @@ export class Supervisor {
     this.record(run, 'supervisor', 'failed', run.fallback.rationale)
   }
 
-  start({ caseId, mode }: ReviewRequest) {
+  start(request: ReviewRequest) {
+    return this.launch(request).run
+  }
+
+  // Functions must finish the workflow before the request context is released.
+  async runToCompletion(request: ReviewRequest) {
+    const { run, done } = this.launch(request)
+    await done
+    return this.store.get(run.id)!
+  }
+
+  private launch({ caseId, mode }: ReviewRequest) {
     const profile = this.store.cases().find((item) => item.id === caseId)
     if (!profile) throw new WorkflowError(404, 'Select an available synthetic case.')
     if (this.store.runningIds(caseId).length)
@@ -72,11 +83,11 @@ export class Supervisor {
       'started',
       'Case snapshot saved. Dispatching three independent checks.',
     )
-    void this.execute(run).catch((error) => {
+    const done = this.execute(run).catch((error) => {
       console.error('Workflow interrupted', error)
       this.interrupted(run.id)
     })
-    return run
+    return { run, done }
   }
 
   private async dispatch<K extends AgentId>(

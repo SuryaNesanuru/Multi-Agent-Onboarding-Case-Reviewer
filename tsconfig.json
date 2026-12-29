@@ -11,5 +11,5 @@
     "types": ["vite/client", "node"],
     "noEmit": true
   },
-  "include": ["client", "shared", "tests", "vite.config.ts"]
+  "include": ["client", "shared", "tests", "netlify/functions", "vite.config.ts"]
 }

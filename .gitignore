@@ -7,3 +7,6 @@ data/
 *.log
 coverage/
 .DS_Store
+.netlify/
+.agents/skills/netlify-*/
+.codex/config.toml
